@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>📧 New Message</title>
+
+<style>
+body{
+    margin:0;
+    background:#245edb;
+    font-family:Tahoma, Verdana, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.window{
+    width:100%;
+    max-width:760px;
+    background:#ece9d8;
+    border:3px solid #003c74;
+    box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+.titlebar{
+    background:linear-gradient(#3a6ea5,#245edb);
+    color:#fff;
+    padding:10px;
+    font-weight:bold;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.toolbar{
+    background:#d4d0c8;
+    padding:8px;
+    border-bottom:1px solid #999;
+}
+
+button{
+    background:#f3f3f3;
+    border:1px solid #777;
+    padding:6px 14px;
+    font-size:14px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#e1e1e1;
+}
+
+.content{
+    padding:15px;
+    font-size:14px;
+}
+
+.field{
+    margin-bottom:10px;
+    font-size:13px;
+}
+
+input{
+    width:100%;
+    border:1px solid #999;
+    padding:6px;
+    font-family:Tahoma;
+    font-size:13px;
+}
+
+textarea{
+    width:100%;
+    height:220px;
+    border:1px solid #999;
+    padding:8px;
+    font-family:Tahoma;
+    font-size:14px;
+    resize:none;
+    box-sizing:border-box;
+}
+
+.sent{
+    display:none;
+    text-align:center;
+    padding:40px 20px;
+    font-size:18px;
+}
+
+.big{
+    font-size:28px;
+    font-weight:bold;
+    color:#0b51c5;
+    margin-top:15px;
+}
+
+/* Glitch animation */
+.big.glitch{
+    animation: glitch 0.4s steps(2,end) 3;
+}
+
+@keyframes glitch{
+    0%{transform:translate(0);}
+    20%{transform:translate(-2px,2px);}
+    40%{transform:translate(2px,-2px);}
+    60%{transform:translate(-2px,-1px);}
+    80%{transform:translate(2px,1px);}
+    100%{transform:translate(0);}
+}
+
+.loading{
+    font-size:14px;
+    margin-top:10px;
+    color:#333;
+}
+
+.check{
+    font-size:16px;
+    color:green;
+    margin-top:10px;
+}
+
+/* Mobile adjustments */
+@media (max-width:600px){
+    textarea{
+        height:180px;
+    }
+    .big{
+        font-size:22px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="window">
+    <div class="titlebar">
+        📧 New Message - Outlook Express
+    </div>
+
+    <div class="toolbar">
+        <button onclick="sendMail()">Send</button>
+    </div>
+
+    <div class="content" id="emailForm">
+        <div class="field">
+            To:
+            <input type="text" value="office@corporate.com" />
+        </div>
+        <div class="field">
+            Subject:
+            <input type="text" value="Out of Office" />
+        </div>
+
+        <textarea readonly>
+I am currently out of office.
+No access to email.
+
+Reason:
+WFH
+
+Back when it hits 100M.
+        </textarea>
+    </div>
+
+    <div class="sent" id="sentMessage">
+        <div id="sendingText">Sending...</div>
+        <div class="check" id="checkMark" style="display:none;">✓ Sent</div>
+        <div class="big" id="activatedText" style="display:none;">WFH Activated.</div>
+    </div>
+</div>
+
+<script>
+function sendMail(){
+
+    // vibration on mobile
+    if(navigator.vibrate){
+        navigator.vibrate(150);
+    }
+
+    document.getElementById("emailForm").style.display="none";
+    document.getElementById("sentMessage").style.display="block";
+
+    setTimeout(function(){
+
+        // show checkmark
+        document.getElementById("checkMark").style.display="block";
+
+        // clean send beep (generated sound)
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(660, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.08, ctx.currentTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator.start();
+        oscillator.stop(ctx.currentTime + 0.15);
+
+    }, 800);
+
+    setTimeout(function(){
+        document.getElementById("sendingText").style.display="none";
+        let activated = document.getElementById("activatedText");
+        activated.style.display="block";
+        activated.classList.add("glitch");
+    }, 1500);
+}
+</script>
+
+</body>
+</html>
